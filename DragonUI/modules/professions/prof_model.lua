@@ -28,12 +28,31 @@ function Model.Matches(index, name, search)
     return level >= search.minLevel and level <= search.maxLevel
 end
 
+-- NamdalWow: Abyssal Storage Plus keeps profession materials in a vault. Its own list (and its "have materials"
+-- filter) counts the vault, so the rows and counts come from it when it is loaded; nil = the stock calls.
+local function abyssalRows()
+    local A = _G.AbyssalStoragePlus
+    if not (A and A.TradeSkillRealRows and A.TradeSkillRealInfo) then return nil end
+    local ok, rows = pcall(A.TradeSkillRealRows, A)
+    if not (ok and rows) then return nil end
+    return rows, function(i) return A:TradeSkillRealInfo(i) end
+end
+
+-- What the selected recipe can be made with (Create All's count): with the vault when Abyssal applies.
+function Model.Available(index)
+    local _, info = abyssalRows()
+    local _, _, available = (info or GetTradeSkillInfo)(index)
+    return available
+end
+
 -- Selection and toggles go through Blizzard's functions, so selectedSkill and addon hooks behave as with the stock list.
 function Model.Build(skillUpOnly, search)
     local rows = {}
     Model.pendingItems = false
-    for i = 1, GetNumTradeSkills() do
-        local name, kind, numAvailable, isExpanded, altVerb = GetTradeSkillInfo(i)
+    local real, info = abyssalRows()
+    for n = 1, real and #real or GetNumTradeSkills() do
+        local i = real and real[n] or n
+        local name, kind, numAvailable, isExpanded, altVerb = (info or GetTradeSkillInfo)(i)
         if name then
             if kind == "header" then
                 rows[#rows + 1] = { index = i, name = name, header = true, expanded = isExpanded and true or false }

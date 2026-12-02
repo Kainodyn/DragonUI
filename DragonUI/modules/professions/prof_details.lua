@@ -339,7 +339,7 @@ function Details.RefreshOutput()
     if path then
         TradeSkillCreateButton:Show()
         -- PROFESSIONS_CREATE_ALL_FORMAT, fitted like BigRedThreeSliceButtonTemplate (30 of padding).
-        local _, _, available = GetTradeSkillInfo(GetTradeSkillSelectionIndex())
+        local available = P.Model.Available(GetTradeSkillSelectionIndex())
         local createAll = TradeSkillCreateAllButton
         createAll:SetText(string.format("%s [%d]", CREATE_ALL, available or 0))
         createAll:SetWidth(math.max(80, createAll:GetTextWidth() + 30))
