@@ -155,6 +155,9 @@
     <!-- Max camera distance past the Interface slider -->
     <Script file="camera.lua"/>
 
+    <!-- Paragon Anniversary client UI (FrameXML patch): re-anchors its frames to DragonUI's layout -->
+    <Script file="compat_paragon.lua"/>
+
     <!-- Addon Manager module -->
     <Script file="addonmanager_icons.lua"/>
     <Script file="addonmanager.lua"/>
