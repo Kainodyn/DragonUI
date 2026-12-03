@@ -207,6 +207,14 @@ local function dressNode(node, entry)
         end
     end
     node.rank:SetText((entry.rank or 0) > 0 and entry.rank or "")
+    -- Ranks granted outside talent points (see TM.RegisterRankBonus): show the effective rank in
+    -- the same gold as the default UI's item-bonus display, also on talents with no points spent.
+    local bonus = entry.bonus or 0
+    if bonus > 0 then
+        node.rank:SetText((entry.rank or 0) + bonus)
+        node.rank:SetTextColor(1, 0.82, 0)
+    end
+    node.rankBonus, node.baseRank, node.maxRank = bonus, entry.rank or 0, entry.maxRank
 
     node.state = state
     node.glints = state ~= "green"

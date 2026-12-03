@@ -208,6 +208,41 @@ function ns.Call(name, ...)
     if fn then return fn(...) end
 end
 
+-- Extra talent ranks from outside the talent API -----------------------------------------------
+-- Server-side systems can grant ranks the client talent API does not know about (for example
+-- item affixes that add "+2 to Improved Fireball"). Other addons register a provider:
+--   DragonUI.TalentModule.RegisterRankBonus(provider, decorateTooltip)
+--     provider(name, tab, index) -> bonus ranks (number) for the player's own talent
+--     decorateTooltip(name, rank, maxRank, bonus) -> optional; edits GameTooltip after SetTalent
+-- Bonuses are shown on the player's own trees only (not inspect, pet or the build editor).
+TM.rankBonusProviders = TM.rankBonusProviders or {}
+
+function TM.RegisterRankBonus(provider, decorateTooltip)
+    if type(provider) ~= "function" then return end
+    table.insert(TM.rankBonusProviders, { bonus = provider, tooltip = decorateTooltip })
+    ns.Refresh()
+end
+
+-- Providers call this when their bonuses change.
+function TM.RefreshRankBonuses()
+    ns.Refresh()
+end
+
+function ns.RankBonus(name, tab, index)
+    local total = 0
+    for _, p in ipairs(TM.rankBonusProviders) do
+        local ok, value = pcall(p.bonus, name, tab, index)
+        if ok and type(value) == "number" and value > 0 then total = total + value end
+    end
+    return total
+end
+
+function ns.DecorateRankBonusTooltip(name, rank, maxRank, bonus)
+    for _, p in ipairs(TM.rankBonusProviders) do
+        if p.tooltip then pcall(p.tooltip, name, rank, maxRank, bonus) end
+    end
+end
+
 function ns.Refresh()
     if not TM.applied or not ns.win then return end
     if ns.win:IsShown() then ns.Repaint() end

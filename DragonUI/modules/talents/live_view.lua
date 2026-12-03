@@ -64,6 +64,8 @@ local function readTree(ctx, tab, perTier, available)
                 exceptional = exceptional and true or false, rank = shown, met = ok and true or false,
                 state = liveState(open, ok, shown, maxRank or 1, available), spendable = available > 0,
                 needs = prereqCells(GetTalentPrereqs(tab, index, ctx.inspect, ctx.pet, ctx.group)),
+                maxRank = maxRank or 1,
+                bonus = (not ctx.inspect and not ctx.pet) and ns.RankBonus(name, tab, index) or 0,
             }
             talents[#talents + 1] = entry
             byCell[cellKey(tier, column)] = entry
@@ -171,6 +173,10 @@ function ns.NodeTooltip(node)
     local ctx = ns.ViewContext()
     GameTooltip:SetOwner(node, "ANCHOR_RIGHT")
     GameTooltip:SetTalent(node.tree, node.index, ctx.inspect, ctx.pet, ctx.group, ctx.preview)
+    if (node.rankBonus or 0) > 0 and not ctx.inspect and not ctx.pet then
+        ns.DecorateRankBonusTooltip(node.talentName, node.baseRank or 0, node.maxRank or 1, node.rankBonus)
+        GameTooltip:Show()
+    end
 end
 
 function ns.NodeClicked(node, button)
