@@ -733,9 +733,11 @@ local function CreateEditor()
         frame = editorBox,
         configPath = { "widgets", KEY },
         -- Other classes only get combo points in some vehicles, and those show at the saved spot.
+        -- A classless Hero (a Paladin to us) builds them with any rogue or cat ability it owns.
         editorVisible = function()
             local class = PlayerClass()
-            return ComboPoints.applied and bar.onPlayer and (class == "ROGUE" or class == "DRUID") or false
+            local hero = addon.Classless and addon.Classless.IsHero()
+            return ComboPoints.applied and bar.onPlayer and (class == "ROGUE" or class == "DRUID" or hero) or false
         end,
         -- A few lit orbs to place, whatever the current count or form.
         showTest = function()
