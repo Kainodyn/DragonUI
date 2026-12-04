@@ -7,6 +7,9 @@
 --   * mana, rage, energy: every one that is not the main bar, live from UnitPower;
 --   * runic power and the six runes: from the server's RU messages (see hero.lua), because the client
 --     keeps neither for a character that is not a Death Knight.
+-- The stock "druid mana" bar (PlayerFrameAlternateManaBar), which the client patch shows for a Hero
+-- whose main bar is not mana, is hidden: mana is already one of ours, and it pushed the frame around.
+-- The bars sit right under the player frame's main bar, at its width and scale.
 -- Clicking a pool makes it the main bar (the module's "BAR <power>" request).
 -- Movable in Editor Mode ("HeroResources", saved under widgets.heroresources).
 
@@ -19,7 +22,8 @@ local TEX = UF and UF.TEXTURES and UF.TEXTURES.player or {}
 local POWER_TEX = TEX.POWER_BARS or {}
 local FONT = addon.Fonts and addon.Fonts.PRIMARY or "Fonts\\FRIZQT__.TTF"
 
-local W, BAR_H, GAP, RUNE, RUNE_GAP = 120, 10, 3, 18, 4
+local W, BAR_H, GAP, RUNE, RUNE_GAP = 120, 9, 3, 16, 4
+local DROP = 8   -- below the main bar, clear of the frame's bottom edge
 
 local POOLS = {
     { index = 0, token = "MANA",   name = MANA or "Mana",     color = { 0.00, 0.55, 1.00 } },
@@ -59,17 +63,51 @@ local function SavedPosition()
     return saved and saved.posX and saved
 end
 
--- Under the player frame, where the classless addon puts its bars, until moved in the editor.
+-- The editor box measures in UIParent's scale; the bars in the player frame's.
+local function SyncMoverSize()
+    if not (mover and holder) or InCombatLockdown() then return end
+    local ratio = holder:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    mover:SetSize(holder:GetWidth() * ratio, holder:GetHeight() * ratio)
+end
+
+-- Straight under the main bar until moved in the editor; then on the editor box (widgets.heroresources).
 local function PlaceMover()
-    if not mover or InCombatLockdown() then return end
-    mover:ClearAllPoints()
+    if not (mover and holder) or InCombatLockdown() then return end
     local saved = SavedPosition()
+    mover:ClearAllPoints()
+    holder:ClearAllPoints()
     if saved then
         mover:SetPoint(saved.anchor or "CENTER", UIParent, saved.anchor or "CENTER", saved.posX, saved.posY or 0)
-    elseif PlayerFrame then
-        mover:SetPoint("TOPLEFT", PlayerFrame, "BOTTOMLEFT", 100, 22)
+        holder:SetPoint("TOPLEFT", mover, "TOPLEFT", 0, 0)
     else
-        mover:SetPoint("CENTER", UIParent, "CENTER", -260, -120)
+        local main = _G.PlayerFrameManaBar
+        if main then
+            holder:SetPoint("TOPLEFT", main, "BOTTOMLEFT", 0, -DROP)
+        else
+            holder:SetPoint("CENTER", UIParent, "CENTER", -260, -120)
+        end
+        mover:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
+    end
+    SyncMoverSize()
+end
+
+-- The druid-mana bar: hidden for a Hero (its mana is ours), left alone for everyone else.
+local function HideAltMana(bar)
+    if bar and Hero.IsHero() and Config().resources ~= false then bar:Hide() end
+end
+
+local altHooked = false
+local function SyncAltMana()
+    local bar = _G.PlayerFrameAlternateManaBar
+    if not bar then return end
+    if not altHooked then
+        altHooked = true
+        bar:HookScript("OnShow", HideAltMana)
+    end
+    if Hero.IsHero() and Config().resources ~= false then
+        bar:Hide()
+    elseif _G.AlternatePowerBar_UpdatePowerType then
+        _G.AlternatePowerBar_UpdatePowerType(bar)   -- give it back to the stock rules
     end
 end
 
@@ -137,10 +175,19 @@ end
 local function Build()
     if holder then return end
     mover = addon.CreateUIFrame(W, BAR_H, "HeroResources")
-    holder = CreateFrame("Frame", "DragonUI_HeroResourcesHolder", UIParent)
-    holder:SetFrameStrata("LOW")
-    holder:SetPoint("TOPLEFT", mover, "TOPLEFT", 0, 0)
+    -- On the player frame, so the bars take its scale and go where it goes
+    holder = CreateFrame("Frame", "DragonUI_HeroResourcesHolder", PlayerFrame or UIParent)
+    local main = _G.PlayerFrameManaBar
+    W = main and math.floor(main:GetWidth() + 0.5) or W
     holder:SetSize(W, BAR_H)
+    -- The bars ride on the editor box while it is dragged; the drop saves the spot and re-places them.
+    local startDrag = mover:GetScript("OnDragStart")
+    mover:SetScript("OnDragStart", function(self, ...)
+        holder:ClearAllPoints()
+        holder:SetPoint("TOPLEFT", mover, "TOPLEFT", 0, 0)
+        if startDrag then return startDrag(self, ...) end
+    end)
+    mover:HookScript("OnDragStop", PlaceMover)
     for i, info in ipairs(POOLS) do bars[i] = MakeBar(info) end
     runic = MakeBar(RUNIC)
     for i = 1, 6 do MakePip(i) end
@@ -217,7 +264,7 @@ local function Layout()
 
     local height = math.max(BAR_H, y - GAP)
     holder:SetHeight(height)
-    if mover and not InCombatLockdown() then mover:SetHeight(height) end
+    SyncMoverSize()
     holder:Show()
 end
 
@@ -250,6 +297,7 @@ local function UpdateValues()
 end
 
 local function Refresh()
+    SyncAltMana()
     if not Enabled() then
         if holder then holder:Hide() end
         return
