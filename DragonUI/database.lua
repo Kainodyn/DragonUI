@@ -36,6 +36,7 @@ local defaults = {
             resources = true,          -- Draw the Hero's other pools (mana, rage, energy) under the player frame
             runes = true,              -- ...and runes and runic power once the Hero owns abilities that use them
             replace_addon_bars = true, -- Hide the ClasslessWildcard addon's own mini-bars while ours are shown
+            reveal_scale = 1,          -- Scale of the ClasslessWildcard roll reveal (the d20); move it in Editor Mode
         },
         -- Widgets
         widgets = {

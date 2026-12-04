@@ -46,6 +46,19 @@ local function BuildClasslessTab(scroll)
         dbPath = "classless.replace_addon_bars",
         callback = Refresh,
     })
+
+    local rollSection = C:AddSection(scroll, LO["Roll Reveal"])
+    C:AddSlider(rollSection, {
+        label = LO["Roll Reveal Scale"],
+        desc = LO["Size of the ClasslessWildcard addon's roll reveal (the d20 that deals a new ability or talent). Move it in Editor Mode."],
+        dbPath = "classless.reveal_scale",
+        min = 0.4, max = 1.5, step = 0.05,
+        isPercent = true,
+        width = 200,
+        callback = function()
+            if addon.ApplyClasslessReveal then addon.ApplyClasslessReveal() end
+        end,
+    })
 end
 
 -- After Unit Frames (6) and Nameplates (6.5)

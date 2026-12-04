@@ -1801,3 +1801,6 @@ L["Runes and Runic Power"] = true
 L["Once you own an ability that uses them."] = true
 L["Replace the Classless Addon's Bars"] = true
 L["Hide the ClasslessWildcard addon's own resource bars while DragonUI's are shown."] = true
+L["Roll Reveal"] = true
+L["Roll Reveal Scale"] = true
+L["Size of the ClasslessWildcard addon's roll reveal (the d20 that deals a new ability or talent). Move it in Editor Mode."] = true
