@@ -2,6 +2,9 @@
     <!-- Conflict Detection module (loaded early) -->
     <Script file="compatibility.lua"/>
 
+    <!-- mod-classless-wildcard: Hero detection, read by the modules below (no-op on other realms) -->
+    <Script file="classless\hero.lua"/>
+
     <!-- Actionbar modules -->
     <Script file="noop.lua"/>
     <Script file="buttons.lua"/>
@@ -45,6 +48,9 @@
  
     <!-- UnitFrames -->
     <Include file="unitframes\unitframes.xml"/>
+
+    <!-- mod-classless-wildcard: a Hero's other pools, runes and runic power -->
+    <Script file="classless\hero_resources.lua"/>
     
     <!-- Cast Bar module -->
     <Script file="castbar.lua"/>

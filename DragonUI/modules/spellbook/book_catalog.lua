@@ -169,6 +169,8 @@ function Book.TrainerLevel(spellID)
 end
 
 function Book.TrainerIndex(classToken)
+    -- A classless Hero has no trainer: its class token is the Paladin chassis, whose list is not its own.
+    if addon.Classless and addon.Classless.IsHero() then return nil end
     local list = addon.SpellbookTrainerData[classToken]
     if not list then return nil end
     local cached = trainerIndexes[classToken]
@@ -304,7 +306,7 @@ local function knownInChain(spellID, filters)
     if answer ~= nil then return answer end
     answer = (IsSpellKnown(spellID) or knownCompanion(spellID, filters) or knownSkill(spellID, filters))
         and true or false
-    local successors = filters.trainer.after[spellID]
+    local successors = filters.trainer and filters.trainer.after[spellID]
     if not answer and successors then
         for _, record in ipairs(successors) do
             if knownInChain(record[2], filters) then

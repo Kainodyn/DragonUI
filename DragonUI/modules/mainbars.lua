@@ -332,6 +332,8 @@ local FORM_SPELL_PAGES = {
 local AURA_FORM_SPELLS = { 465, 7294, 19746, 19876, 19888, 19891, 32223, 48266, 48263, 48265 }
 
 local function IsPageByForm()
+    -- Always for a classless Hero: its forms leave GetBonusBarOffset at 0, so class paging never moves.
+    if addon.Classless and addon.Classless.IsHero() then return true end
     local db = addon.db and addon.db.profile and addon.db.profile.mainbars
     return db and db.page_by_form == true
 end
@@ -647,6 +649,13 @@ local function SyncMainBarPageCondition()
     RegisterMainBarPageDriver(mainBar)
 end
 addon.RefreshMainBarPaging = SyncMainBarPageCondition
+
+-- The server says "Hero" a moment after login; re-read the condition then.
+if addon.Classless then
+    addon.Classless.On(function(what)
+        if what == "hero" then SyncMainBarPageCondition() end
+    end)
+end
 
 -- Out of combat every slot is readable, so page by the form actually up once the driver has had its pass.
 local function CorrectFormPage()

@@ -31,6 +31,12 @@ local defaults = {
         -- Keep at 1: version-less legacy profiles read this default and must still run migrations.
         version = 1,
         optionsPanelScale = 1, -- Settings window scale on top of the UI scale
+        -- mod-classless-wildcard (Hero characters only; nothing here applies to a normal class)
+        classless = {
+            resources = true,          -- Draw the Hero's other pools (mana, rage, energy) under the player frame
+            runes = true,              -- ...and runes and runic power once the Hero owns abilities that use them
+            replace_addon_bars = true, -- Hide the ClasslessWildcard addon's own mini-bars while ours are shown
+        },
         -- Widgets
         widgets = {
             minimap = {

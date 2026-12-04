@@ -1788,3 +1788,16 @@ L["Let the camera zoom out further than the game's own slider allows."] = true
 L["Camera Distance"] = true
 L["Error Messages"] = true
 L["The red errors in the middle of the screen. Yellow quest updates always show."] = true
+
+-- Classless tab (mod-classless-wildcard)
+L["Classless"] = true
+L["This character is a classless Hero."] = true
+L["This character is not a classless Hero; these settings apply only to Heroes."] = true
+L["For a Hero, DragonUI always pages the main bar by form, opens the Hero Advancement panel from the Talents button, and leaves Paladin trainer spells out of the level-up list and the spellbook."] = true
+L["Hero Resources"] = true
+L["Show Hero Resources"] = true
+L["Mana, rage and energy bars under the player frame for every pool that is not your main bar. Click one to make it the main bar. Move it in Editor Mode."] = true
+L["Runes and Runic Power"] = true
+L["Once you own an ability that uses them."] = true
+L["Replace the Classless Addon's Bars"] = true
+L["Hide the ClasslessWildcard addon's own resource bars while DragonUI's are shown."] = true

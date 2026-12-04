@@ -24,10 +24,24 @@ local function glyphLevel()
     return SHOW_INSCRIPTION_LEVEL or 15
 end
 
+-- A classless Hero buys its talents in the Hero Advancement panel; this window draws only the Paladin
+-- chassis's three trees. What it still has for a Hero is a tamed beast's talents, so open on those.
+local function isHero()
+    return addon.Classless and addon.Classless.IsHero()
+end
+
 local function freshView()
     ns.viewGroup = ns.ActiveGroup()
-    ns.wantPet = false
+    ns.wantPet = isHero() and ns.PetHasTalents() or false
     ns.SetGlyphPage(false)
+end
+
+-- The Talents key and micro button for a Hero: the Hero Advancement panel. When the classless addon has
+-- its own key (it takes N and moves Talents to J), the Talents key is the pet-talent key and stays ours.
+local function heroPanelInstead(fromKey)
+    if not isHero() then return false end
+    if fromKey and GetBindingKey("CLASSLESSWILDCARD_TOGGLE") then return false end
+    return addon.Classless.TogglePanel()
 end
 
 local function showOrRepaint()
@@ -120,7 +134,7 @@ local function buildToggle()
     toggle:SetScript("OnClick", function(_, button)
         if button == "RightButton" then
             ns.ToggleGlyphs()
-        else
+        elseif not heroPanelInstead(true) then
             ns.ToggleTalents()
         end
     end)
@@ -184,7 +198,9 @@ local function installEntryPoints()
 
     -- Blizzard's XML binds the old handler by value, so the script itself has to be replaced.
     if TalentMicroButton then
-        TalentMicroButton:SetScript("OnClick", function() ns.ToggleTalents() end)
+        TalentMicroButton:SetScript("OnClick", function()
+            if not heroPanelInstead(false) then ns.ToggleTalents() end
+        end)
     end
     hooksecurefunc("UpdateMicroButtons", function()
         if ns.win and ns.win:IsShown() and TalentMicroButton then

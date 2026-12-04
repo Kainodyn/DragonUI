@@ -16,6 +16,13 @@ local function GetPlayerClass()
     return addon._class or select(2, UnitClass('player'))
 end
 
+-- Shamans, and a classless Hero once it owns a totem (the client patch gives it the totem bar).
+local function UsesTotemBar()
+    if GetPlayerClass() == 'SHAMAN' then return true end
+    return addon.Classless and addon.Classless.IsHero()
+        and HasMultiCastActionBar and HasMultiCastActionBar() and true or false
+end
+
 -- =============================================================================
 -- MODULE STATE TRACKING
 -- =============================================================================
@@ -147,7 +154,7 @@ addon.UpdateTotemBarPosition = UpdateTotemBarPosition
 
 -- Left edge, bottom and button height of the totem row while it follows the action bars; nil once moved.
 function addon.GetDefaultTotemRow()
-    if not IsModuleEnabled() or not anchor or GetPlayerClass() ~= 'SHAMAN' then return end
+    if not IsModuleEnabled() or not anchor or not UsesTotemBar() then return end
     if GetTotemConfig().manual_position then return end
     if not (HasMultiCastActionBar and HasMultiCastActionBar()) then return end
     local left, bottom = anchor:GetLeft(), anchor:GetBottom()
@@ -162,7 +169,7 @@ end
 PositionTotemButtons = function()
     if not anchor or not totembar then return end
     if InCombatLockdown() then return end
-    if GetPlayerClass() ~= 'SHAMAN' then return end
+    if not UsesTotemBar() then return end
     if not MultiCastActionBarFrame then return end
     
     -- READ VALUES FROM DATABASE
@@ -357,7 +364,7 @@ local multicastSetupDone = false
 local multicastSetupPending = false
 local function SetupShamanMulticast()
     if multicastSetupDone then return end
-    if GetPlayerClass() ~= 'SHAMAN' then return end
+    if not UsesTotemBar() then return end
     if not MultiCastActionBarFrame then return end
     
     -- CRITICAL: Defer entire setup if in combat
@@ -582,8 +589,7 @@ local function ApplyMulticastSystem()
             
             editorVisible = function()
                 -- Only show totem bar in editor mode for shamans
-                local _, class = UnitClass("player")
-                return class == "SHAMAN" and MultiCastActionBarFrame ~= nil
+                return UsesTotemBar() and MultiCastActionBarFrame ~= nil
             end,
             
             showTest = function()
@@ -700,3 +706,21 @@ end
 
 -- Initialize event system
 registerMulticastEvents()
+
+-- A Hero is known only after the server's first message, and learns its first totem whenever a roll or a
+-- purchase hands it one: set the bar up at either moment, out of combat.
+local function HeroTotemCheck()
+    if not MulticastModule.applied or multicastSetupDone or not UsesTotemBar() then return end
+    SetupShamanMulticast()
+    UpdateTotemBarPosition()
+    PositionTotemButtons()
+end
+if addon.Classless then
+    addon.Classless.On(function(what)
+        if what == "hero" then HeroTotemCheck() end
+    end)
+    local heroTotems = CreateFrame("Frame")
+    heroTotems:RegisterEvent("UPDATE_MULTI_CAST_ACTIONBAR")
+    heroTotems:RegisterEvent("LEARNED_SPELL_IN_TAB")
+    heroTotems:SetScript("OnEvent", HeroTotemCheck)
+end

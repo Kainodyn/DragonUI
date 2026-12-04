@@ -239,7 +239,8 @@ local function PaintPreview()
 end
 
 local function CreateEditor()
-    if box or select(2, UnitClass("player")) ~= "SHAMAN" then return end
+    local hero = addon.Classless and addon.Classless.IsHero()
+    if box or (select(2, UnitClass("player")) ~= "SHAMAN" and not hero) then return end
     box = addon.CreateUIFrame(BOX_WIDTH, BUTTON_SIZE, "TotemFrame")
     -- Before the stock handler's StartMoving: re-anchoring a frame mid-move breaks the drag.
     local startDrag = box:GetScript("OnDragStart")
@@ -341,4 +342,17 @@ function addon.RefreshTotemFrameSystem()
     else
         addon.RestoreTotemFrameSystem()
     end
+end
+
+-- A classless Hero can drop totems too; it is known as one only after the server's first message.
+if addon.Classless then
+    addon.Classless.On(function(what)
+        if what ~= "hero" or not Totems.applied or box then return end
+        CreateEditor()
+        if box then
+            PaintPreview()
+            if Moved() then Place() end
+            SyncBox()
+        end
+    end)
 end

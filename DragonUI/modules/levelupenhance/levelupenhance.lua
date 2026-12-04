@@ -217,6 +217,9 @@ local function SpellSort(a, b)
 end
 
 local function AddClassSpells(features, spells, data, from, to)
+    -- A classless Hero reads as a Paladin but learns from rolls and essence, not from a trainer: the
+    -- Paladin list would announce spells the character never gets.
+    if addon.Classless and addon.Classless.IsHero() then return end
     local _, class = UnitClass("player")
     local _, race = UnitRace("player")
     local Book = addon.SpellbookModule
