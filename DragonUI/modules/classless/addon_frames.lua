@@ -21,7 +21,7 @@ local function Config()
 end
 
 local function RevealScale()
-    local s = tonumber(Config().reveal_scale) or 0.6
+    local s = tonumber(Config().reveal_scale) or 0.85
     if s < 0.4 then s = 0.4 elseif s > 1.5 then s = 1.5 end
     return s
 end
