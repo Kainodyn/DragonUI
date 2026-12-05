@@ -6,7 +6,8 @@
 --     (meant for the stock portraits) -> pinned under DragonUI's portraits instead.
 --   * ParagonMicroButton: a child of MainMenuBarArtFrame chained after CharacterMicroButton; DragonUI
 --     adopts the art frame's children and lays out its own twelve-button strip, so the button would sit
---     on top of the next one -> moved to the left end of DragonUI's strip.
+--     on top of the next one -> moved to the left end of DragonUI's strip, beside its first button
+--     (on NamdalNode Hero Advancement or Progression, so the server's windows sit together).
 --   * ParagonExpBar: stacked above MainMenuBar / ReputationWatchBar; DragonUI moves the XP and
 --     reputation bars into their own frames -> stacked above those, and movable in Editor Mode
 --     ("ParagonXPBar", saved under widgets.paragonbar).
@@ -106,8 +107,10 @@ local function PlaceLevelRings()
 end
 
 local function PlaceMicroButton()
-    local button, first = _G.ParagonMicroButton, _G.CharacterMicroButton
-    if not (button and first) then return end
+    if InCombatLockdown() then return end
+    local button = _G.ParagonMicroButton
+    local first = (addon.MicromenuFirstButton and addon.MicromenuFirstButton()) or _G.CharacterMicroButton
+    if not (button and first) or first == button then return end
     button:SetParent(first:GetParent() or UIParent)
     button:SetFrameStrata(first:GetFrameStrata())
     button:SetFrameLevel(first:GetFrameLevel())
@@ -115,6 +118,8 @@ local function PlaceMicroButton()
     button:SetPoint("BOTTOMRIGHT", first, "BOTTOMLEFT", -2, 0)
     button:Show()
 end
+
+addon.PlaceParagonMicroButton = PlaceMicroButton
 
 local function ApplyAll()
     if InCombatLockdown() then return end

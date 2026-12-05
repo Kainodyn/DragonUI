@@ -13,6 +13,7 @@ local uiexperiencebar = assets..'XP\\uiexperiencebar';
 local uimicromenu2x = assets..'Micromenu\\Atlas\\uimicromenu2x';
 local professionsmicro = assets..'Professions\\MicroButton';
 local progressionmicro = assets..'Progression\\MicroButton';
+local heromicro = assets..'Classless\\MicroButton';
 local collapse = assets..'Micromenu\\uicollapsebutton';
 local bagmain2x = assets..'Bags\\bagslots2x';
 local uiactionbar2x_ = assets..'ActionBars\\uiactionbar2x_';
@@ -268,6 +269,13 @@ local retailHudSheets = {
 		{ "ui-hud-micromenu-progression-down-2x", nil, nil, 64, 102, 96, 148 },
 		{ "ui-hud-micromenu-progression-mouseover-2x", nil, nil, 128, 166, 96, 148 },
 		{ "ui-hud-micromenu-progression-disabled-2x", nil, nil, 192, 230, 96, 148 },
+	}),
+	-- Hero Advancement (the Help button under ClasslessWildcard, micromenu.lua), the same layout.
+	sheet(heromicro, 256, 256, {
+		{ "ui-hud-micromenu-hero-up-2x", nil, nil, 0, 38, 96, 148 },
+		{ "ui-hud-micromenu-hero-down-2x", nil, nil, 64, 102, 96, 148 },
+		{ "ui-hud-micromenu-hero-mouseover-2x", nil, nil, 128, 166, 96, 148 },
+		{ "ui-hud-micromenu-hero-disabled-2x", nil, nil, 192, 230, 96, 148 },
 	}),
 	sheet(bagmain2x, 512, 128, {
 		{ "bag-main-2x", nil, nil, 1, 97, 1, 97 },

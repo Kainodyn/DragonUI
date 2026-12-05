@@ -97,15 +97,27 @@ if isAscensionServer then
     EIGHTH_STEM, NINTH_STEM = "PathToAscension", "Challenges"
 end
 
+-- The ClasslessWildcard addon (loaded before us) turns the Help button into Hero Advancement.
+local CLASSLESS_HERO_BUTTON = (_G.ClasslessWildcard_API ~= nil)
+    or (IsAddOnLoaded and IsAddOnLoaded("ClasslessWildcard") and true) or false
+
 -- A nil slot for a button missing at load keeps # at twelve; Professions follows Character, as in Forever.
--- Progression (progression_host.lua) follows Talents, as ForeverUI puts it; it stays out until a module asks.
+-- NamdalNode: the server's own windows lead the strip, next to Paragon's button (compat_paragon.lua puts it
+-- left of the first one): Hero Advancement (the Help button, with ClasslessWildcard), then Progression
+-- (progression_host.lua, out until a module asks for it).
 local MICRO_BUTTONS = {
-    MicroButtonFor("Character"), MicroButtonFor("Profession"), MicroButtonFor("Spellbook"), MicroButtonFor("Talent"),
+    CLASSLESS_HERO_BUTTON and MicroButtonFor("Help") or nil,
     MicroButtonFor("Progression"),
+    MicroButtonFor("Character"), MicroButtonFor("Profession"), MicroButtonFor("Spellbook"), MicroButtonFor("Talent"),
     MicroButtonFor("Achievement"), MicroButtonFor("QuestLog"), MicroButtonFor("Socials"),
     MicroButtonFor("LFD"), MicroButtonFor(EIGHTH_STEM), MicroButtonFor(NINTH_STEM),
-    MicroButtonFor("MainMenu"), (MicroButtonFor("Help")),
+    MicroButtonFor("MainMenu"),
 }
+if not CLASSLESS_HERO_BUTTON then
+    MICRO_BUTTONS[14] = MicroButtonFor("Help")
+end
+-- Slot 1 is nil without ClasslessWildcard, and # is not reliable with holes: walk every slot.
+local MICRO_BUTTON_SLOTS = 14
 
 
 -- The strip's default anchor allows for an eleventh button, which Pets & Mounts now supplies.
@@ -194,6 +206,12 @@ MicromenuAtlas["UI-HUD-MicroMenu-Progression-Up"] = {0, 0.25, 0, 0.3203125, PROG
 MicromenuAtlas["UI-HUD-MicroMenu-Progression-Down"] = {0.25, 0.5, 0, 0.3203125, PROGRESSION_MICRO}
 MicromenuAtlas["UI-HUD-MicroMenu-Progression-Mouseover"] = {0.5, 0.75, 0, 0.3203125, PROGRESSION_MICRO}
 MicromenuAtlas["UI-HUD-MicroMenu-Progression-Disabled"] = {0.75, 1, 0, 0.3203125, PROGRESSION_MICRO}
+-- Hero Advancement (the Help button under ClasslessWildcard): a d20 in the same layout.
+local HERO_MICRO = 'Interface\\AddOns\\DragonUI\\Textures\\Classless\\MicroButton'
+MicromenuAtlas["UI-HUD-MicroMenu-Hero-Up"] = {0, 0.25, 0, 0.3203125, HERO_MICRO}
+MicromenuAtlas["UI-HUD-MicroMenu-Hero-Down"] = {0.25, 0.5, 0, 0.3203125, HERO_MICRO}
+MicromenuAtlas["UI-HUD-MicroMenu-Hero-Mouseover"] = {0.5, 0.75, 0, 0.3203125, HERO_MICRO}
+MicromenuAtlas["UI-HUD-MicroMenu-Hero-Disabled"] = {0.75, 1, 0, 0.3203125, HERO_MICRO}
 
 
 -- ============================================================================
@@ -430,6 +448,7 @@ local function GetAtlasKey(buttonName)
             character = nil, -- Uses portrait
             profession = "UI-HUD-MicroMenu-Professions",
             progression = "UI-HUD-MicroMenu-Progression",
+            hero = "UI-HUD-MicroMenu-Hero",
             spellbook = "UI-HUD-MicroMenu-SpellbookAbilities",
             talent = "UI-HUD-MicroMenu-SpecTalents",
             achievement = "UI-HUD-MicroMenu-Achievements",
@@ -446,6 +465,7 @@ local function GetAtlasKey(buttonName)
             character = nil,
             profession = "UI-HUD-MicroMenu-Professions",
             progression = "UI-HUD-MicroMenu-Progression",
+            hero = "UI-HUD-MicroMenu-Hero",
             spellbook = "UI-HUD-MicroMenu-SpellbookAbilities",
             talent = "UI-HUD-MicroMenu-SpecTalents",
             achievement = "UI-HUD-MicroMenu-Achievements",
@@ -1814,12 +1834,23 @@ end
 -- as in the skin pass is what closes the gap it would otherwise leave in the strip.
 local function CollectPresentMicroButtons()
     local list = {}
-    for i = 1, #MICRO_BUTTONS do
+    for i = 1, MICRO_BUTTON_SLOTS do
         if MICRO_BUTTONS[i] and not MICRO_BUTTONS[i].dragonUISuppressed then
             list[#list + 1] = MICRO_BUTTONS[i]
         end
     end
     return list
+end
+
+-- The button at the strip's left end, for buttons placed beside it (compat_paragon.lua).
+function addon.MicromenuFirstButton()
+    local list = CollectPresentMicroButtons()
+    local mm = addon.db and addon.db.profile and addon.db.profile.micromenu
+    local config = mm and mm[mm.grayscale_icons and "grayscale" or "normal"]
+    if config and config.invert_order then
+        return list[#list]
+    end
+    return list[1]
 end
 
 local function GetMicroLayoutMetrics(config, useGrayscale, numButtons)
@@ -1838,7 +1869,9 @@ local function GetMicroLayoutMetrics(config, useGrayscale, numButtons)
     if numButtons < 1 then
         return buttonWidth, buttonHeight, hStep, vStep, 1, 1, buttonWidth, buttonHeight
     end
-    if columns > numButtons then
+    -- 12, the slider's top and the default, means one row: the strip can hold more than twelve buttons
+    -- (Hero Advancement and Progression on NamdalNode).
+    if columns > numButtons or columns >= 12 then
         columns = numButtons
     end
     local rows = math.ceil(numButtons / columns)
@@ -2003,11 +2036,14 @@ local function layoutMicroButtons(xOffset)
     -- Above MainMenuBarArtFrame (MainMenuBar+1), whose classic art otherwise covers the buttons.
     menu:SetFrameLevel(MainMenuBar:GetFrameLevel() + 2)
 
-    for i = 1, #MICRO_BUTTONS do
+    for i = 1, MICRO_BUTTON_SLOTS do
         local button = MICRO_BUTTONS[i]
         if button and not button.dragonUISuppressed then
             local buttonName = button:GetName():gsub('MicroButton', '')
             local name = string.lower(buttonName);
+            if name == "help" and CLASSLESS_HERO_BUTTON then
+                name = "hero"
+            end
 
             CaptureOriginalHandlers(button)
 
@@ -2436,6 +2472,8 @@ function addon.RefreshMicromenuButtons()
     end
     layoutMicroButtons(HasCollectionsButton() and -180 or -166)
     addon.RefreshMicromenu()
+    -- a button new at the left end moves Paragon's along
+    if addon.PlaceParagonMicroButton then addon.PlaceParagonMicroButton() end
 end
 
 function addon.RefreshBags()
