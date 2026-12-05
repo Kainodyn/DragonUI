@@ -190,10 +190,18 @@ local function Add(list, entry)
     if entry then list[#list + 1] = entry end
 end
 
+-- A classless Hero gets its talents from rolls and Talent Essence, never from talent points.
+local function IsHero()
+    return addon.Classless and addon.Classless.IsHero()
+end
+
 local function AddFeatures(out, from, to)
+    local hero = IsHero()
     for level = from, to do
         for _, feature in ipairs(FEATURES[level] or EMPTY) do
-            Add(out, { kind = "feature", text = feature[1], icon = feature[2], level = level })
+            if not (hero and feature[1] == TALENT_POINTS) then
+                Add(out, { kind = "feature", text = feature[1], icon = feature[2], level = level })
+            end
         end
         if GLYPH_SLOT_AT[level] then
             Add(out, { kind = "feature", text = GLYPH_SLOT_AT[level], icon = ICON_GLYPHS, level = level })
@@ -326,7 +334,8 @@ local function BuildCharacterUnlocks(from, to, talentPoints)
     AddFeatures(features, from, to)
     AddRiding(features, data, from, to)
     -- At 10 the first point is the "Talent Points" feature itself.
-    if talentPoints and talentPoints > 0 and not (from == FIRST_TALENT_LEVEL and to == FIRST_TALENT_LEVEL) then
+    if talentPoints and talentPoints > 0 and not (from == FIRST_TALENT_LEVEL and to == FIRST_TALENT_LEVEL)
+        and not IsHero() then
         Add(talents, { kind = "talent", icon = ICON_TALENTS,
             text = talentPoints == 1 and L["Talent Point"] or format(L["%d Talent Points"], talentPoints) })
     end
