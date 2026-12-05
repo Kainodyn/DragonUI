@@ -1289,6 +1289,11 @@ function ButtonProto:UpdateUsable()
 
     if spellName then
         local isUsable, notEnoughMana = IsUsableSpell(spellName)
+        -- A Hero's client-side costs are lowered (see classless/hero.lua); the true cost decides.
+        local hero = addon.Classless
+        if isUsable and hero and hero.IsHero() and hero.ShortOfPowerForSpell(GetSpellInfo(spellName)) then
+            isUsable, notEnoughMana = false, true
+        end
         local rangeValid = SafeIsSpellInRange(spellName)
         local oorR, oorG, oorB, oomR, oomG, oomB = GetRangeIndicatorColors()
         if not isUsable and notEnoughMana then

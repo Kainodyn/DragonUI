@@ -48,6 +48,35 @@ function Hero.Send(msg)
     SendAddonMessage(PREFIX, msg, "WHISPER", UnitName("player"))
 end
 
+-- The client patch lowers the client's copy of every talent-reducible cost to the least any build could
+-- pay, so IsUsableAction/IsUsableSpell call a button ready below its real cost (Heroic Strike at 12 rage
+-- for a Hero without the talent). The classless addon holds the server's true cost for every owned spell
+-- (spellFix, keyed by "name|rank" in spellFixByName, in display units). True when the player cannot pay it.
+function Hero.ShortOfPowerForSpell(name, rank)
+    local api = _G.ClasslessWildcard_API
+    local byName, fixes = api and api.spellFixByName, api and api.spellFix
+    if not name or not byName or not fixes then return false end
+    local id = byName[name .. "|" .. (rank or "")]
+    local fix = id and fixes[id]
+    if not fix or not fix.cost or fix.cost <= 0 then return false end
+    local powerType = select(6, GetSpellInfo(id))
+    if type(powerType) ~= "number" or powerType < 0 then return false end
+    return UnitPower("player", powerType) < fix.cost
+end
+
+-- The same for an action slot: a spell, or a macro that casts one.
+function Hero.ShortOfPower(action)
+    if not Hero.hero or not action then return false end
+    local kind, slot = GetActionInfo(action)
+    if not slot or slot == 0 then return false end
+    if kind == "spell" then
+        return Hero.ShortOfPowerForSpell(GetSpellName(slot, BOOKTYPE_SPELL))
+    elseif kind == "macro" then
+        return Hero.ShortOfPowerForSpell(GetMacroSpell(slot))
+    end
+    return false
+end
+
 -- The Hero Advancement panel, when the classless addon is loaded. True when it handled the request.
 function Hero.TogglePanel()
     if not Hero.hero then return false end

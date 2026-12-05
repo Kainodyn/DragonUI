@@ -124,6 +124,11 @@ local function UpdateButtonColor(button, force)
 
     local isUsable, notEnoughMana = IsUsableAction(actionID)
 
+    -- A Hero's client-side costs are lowered (see classless/hero.lua); the true cost decides.
+    if isUsable and addon.Classless and addon.Classless.ShortOfPower(actionID) then
+        isUsable, notEnoughMana = false, true
+    end
+
     -- Out-of-mana has priority over range (prevents red/blue flicker).
     if notEnoughMana then
         local r, g, b = GetIconColor("oom_color", DEFAULT_OOM_COLOR)
