@@ -47,6 +47,13 @@ local function BuildClasslessTab(scroll)
         callback = Refresh,
     })
 
+    local windowSection = C:AddSection(scroll, LO["Windows"])
+    C:AddToggle(windowSection, {
+        label = LO["Restyle the Classless Addon's Windows"],
+        desc = LO["Hero Advancement and its flyouts in DragonUI's style: metal frame, inner panes, red buttons. Takes effect after /reload."],
+        dbPath = "classless.skin_windows",
+    })
+
     local rollSection = C:AddSection(scroll, LO["Roll Reveal"])
     C:AddSlider(rollSection, {
         label = LO["Roll Reveal Scale"],

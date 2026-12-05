@@ -55,6 +55,8 @@
     <Script file="classless\hero_resources.lua"/>
     <!-- mod-classless-wildcard: scale/move the roll reveal, fix the talent reroll dialog layout -->
     <Script file="classless\addon_frames.lua"/>
+    <!-- mod-classless-wildcard: the addon's windows in DragonUI's Forever style -->
+    <Script file="classless\skin.lua"/>
     
     <!-- Cast Bar module -->
     <Script file="castbar.lua"/>
