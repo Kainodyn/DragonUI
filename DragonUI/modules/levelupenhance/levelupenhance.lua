@@ -96,9 +96,10 @@ local HEROIC_ICONS = {
 }
 
 local FEATURES = {
-    [10] = { { TALENT_POINTS, ICON_TALENTS }, { BATTLEGROUNDS, ICON_BATTLEGROUNDS } },
+    -- noHero: talent points and dual spec, which a classless Hero never gets (see AddFeatures)
+    [10] = { { TALENT_POINTS, ICON_TALENTS, noHero = true }, { BATTLEGROUNDS, ICON_BATTLEGROUNDS } },
     [15] = { { LOOKING_FOR_DUNGEON, ICON_DUNGEON_FINDER }, { GLYPHS, ICON_GLYPHS } },
-    [40] = { { L["Dual Talent Specialization"], ICON_DUAL_SPEC } },
+    [40] = { { L["Dual Talent Specialization"], ICON_DUAL_SPEC, noHero = true } },
 }
 local FIRST_TALENT_LEVEL = 10
 -- Sockets opened after the two at 15 (Player::InitGlyphsForLevel), typed by GlyphSlot.dbc.
@@ -190,7 +191,7 @@ local function Add(list, entry)
     if entry then list[#list + 1] = entry end
 end
 
--- A classless Hero gets its talents from rolls and Talent Essence, never from talent points.
+-- A classless Hero gets its talents from rolls and Talent Essence: no talent points, no dual spec.
 local function IsHero()
     return addon.Classless and addon.Classless.IsHero()
 end
@@ -199,7 +200,7 @@ local function AddFeatures(out, from, to)
     local hero = IsHero()
     for level = from, to do
         for _, feature in ipairs(FEATURES[level] or EMPTY) do
-            if not (hero and feature[1] == TALENT_POINTS) then
+            if not (hero and feature.noHero) then
                 Add(out, { kind = "feature", text = feature[1], icon = feature[2], level = level })
             end
         end
