@@ -12,6 +12,7 @@ local uiactionbar = assets..'ActionBars\\uiactionbar';
 local uiexperiencebar = assets..'XP\\uiexperiencebar';
 local uimicromenu2x = assets..'Micromenu\\Atlas\\uimicromenu2x';
 local professionsmicro = assets..'Professions\\MicroButton';
+local progressionmicro = assets..'Progression\\MicroButton';
 local collapse = assets..'Micromenu\\uicollapsebutton';
 local bagmain2x = assets..'Bags\\bagslots2x';
 local uiactionbar2x_ = assets..'ActionBars\\uiactionbar2x_';
@@ -260,6 +261,13 @@ local retailHudSheets = {
 		{ "ui-hud-micromenu-profession-down-2x", nil, nil, 64, 102, 96, 148 },
 		{ "ui-hud-micromenu-profession-mouseover-2x", nil, nil, 128, 166, 96, 148 },
 		{ "ui-hud-micromenu-profession-disabled-2x", nil, nil, 192, 230, 96, 148 },
+	}),
+	-- The Progression micro button (progression_host.lua), laid out like the professions file.
+	sheet(progressionmicro, 256, 256, {
+		{ "ui-hud-micromenu-progression-up-2x", nil, nil, 0, 38, 96, 148 },
+		{ "ui-hud-micromenu-progression-down-2x", nil, nil, 64, 102, 96, 148 },
+		{ "ui-hud-micromenu-progression-mouseover-2x", nil, nil, 128, 166, 96, 148 },
+		{ "ui-hud-micromenu-progression-disabled-2x", nil, nil, 192, 230, 96, 148 },
 	}),
 	sheet(bagmain2x, 512, 128, {
 		{ "bag-main-2x", nil, nil, 1, 97, 1, 97 },

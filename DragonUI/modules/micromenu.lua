@@ -98,8 +98,10 @@ if isAscensionServer then
 end
 
 -- A nil slot for a button missing at load keeps # at twelve; Professions follows Character, as in Forever.
+-- Progression (progression_host.lua) follows Talents, as ForeverUI puts it; it stays out until a module asks.
 local MICRO_BUTTONS = {
     MicroButtonFor("Character"), MicroButtonFor("Profession"), MicroButtonFor("Spellbook"), MicroButtonFor("Talent"),
+    MicroButtonFor("Progression"),
     MicroButtonFor("Achievement"), MicroButtonFor("QuestLog"), MicroButtonFor("Socials"),
     MicroButtonFor("LFD"), MicroButtonFor(EIGHTH_STEM), MicroButtonFor(NINTH_STEM),
     MicroButtonFor("MainMenu"), (MicroButtonFor("Help")),
@@ -186,6 +188,12 @@ MicromenuAtlas["UI-HUD-MicroMenu-Professions-Up"] = {0, 0.25, 0, 0.3203125, PROF
 MicromenuAtlas["UI-HUD-MicroMenu-Professions-Down"] = {0.25, 0.5, 0, 0.3203125, PROFESSIONS_MICRO}
 MicromenuAtlas["UI-HUD-MicroMenu-Professions-Mouseover"] = {0.5, 0.75, 0, 0.3203125, PROFESSIONS_MICRO}
 MicromenuAtlas["UI-HUD-MicroMenu-Professions-Disabled"] = {0.75, 1, 0, 0.3203125, PROFESSIONS_MICRO}
+-- The Progression button (progression_host.lua): the same cell layout in its own file.
+local PROGRESSION_MICRO = 'Interface\\AddOns\\DragonUI\\Textures\\Progression\\MicroButton'
+MicromenuAtlas["UI-HUD-MicroMenu-Progression-Up"] = {0, 0.25, 0, 0.3203125, PROGRESSION_MICRO}
+MicromenuAtlas["UI-HUD-MicroMenu-Progression-Down"] = {0.25, 0.5, 0, 0.3203125, PROGRESSION_MICRO}
+MicromenuAtlas["UI-HUD-MicroMenu-Progression-Mouseover"] = {0.5, 0.75, 0, 0.3203125, PROGRESSION_MICRO}
+MicromenuAtlas["UI-HUD-MicroMenu-Progression-Disabled"] = {0.75, 1, 0, 0.3203125, PROGRESSION_MICRO}
 
 
 -- ============================================================================
@@ -421,6 +429,7 @@ local function GetAtlasKey(buttonName)
         buttonMap = {
             character = nil, -- Uses portrait
             profession = "UI-HUD-MicroMenu-Professions",
+            progression = "UI-HUD-MicroMenu-Progression",
             spellbook = "UI-HUD-MicroMenu-SpellbookAbilities",
             talent = "UI-HUD-MicroMenu-SpecTalents",
             achievement = "UI-HUD-MicroMenu-Achievements",
@@ -436,6 +445,7 @@ local function GetAtlasKey(buttonName)
         buttonMap = {
             character = nil,
             profession = "UI-HUD-MicroMenu-Professions",
+            progression = "UI-HUD-MicroMenu-Progression",
             spellbook = "UI-HUD-MicroMenu-SpellbookAbilities",
             talent = "UI-HUD-MicroMenu-SpecTalents",
             achievement = "UI-HUD-MicroMenu-Achievements",

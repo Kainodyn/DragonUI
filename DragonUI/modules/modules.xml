@@ -22,6 +22,8 @@
     <Include file="collections\collections.xml"/>
     <!-- Professions micro button (must exist before micromenu.lua loads; the window itself loads further down) -->
     <Script file="professions\prof_microbutton.lua"/>
+    <!-- Progression micro button and window host for the server's AIO modules (must exist before micromenu.lua loads) -->
+    <Script file="progression_host.lua"/>
 
     <!-- Micro Menu & Bag module -->
     <Script file="micromenu.lua"/>
